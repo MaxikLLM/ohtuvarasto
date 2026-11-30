@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse</title>
+  </head>
+  <body>
+    <main>
+      <h1>Warehouse</h1>
+
+      {% if message %}<p role="status">{{ message }}</p>{% endif %}
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+      <section>
+        <h2>Create a storage location</h2>
+        <form action="{{ url_for('create_location') }}" method="post">
+          <label for="name">Name</label>
+          <input id="name" name="name" required>
+          <label for="capacity">Capacity</label>
+          <input id="capacity" name="capacity" type="number" min="0" step="any" required>
+          <button type="submit">Create location</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Storage locations</h2>
+        {% if locations %}
+          {% for location in locations %}
+            <article>
+              <h3>{{ location.name }}</h3>
+              <p>Stock: {{ location.storage.saldo }} / {{ location.storage.tilavuus }}</p>
+              <p>Available capacity: {{ location.storage.paljonko_mahtuu() }}</p>
+              <form action="{{ url_for('add_stock', location_id=location.id) }}" method="post">
+                <label for="add-{{ location.id }}">Amount to add</label>
+                <input id="add-{{ location.id }}" name="amount" type="number" min="0" step="any" required>
+                <button type="submit">Add stock</button>
+              </form>
+              <form action="{{ url_for('remove_stock', location_id=location.id) }}" method="post">
+                <label for="remove-{{ location.id }}">Amount to remove</label>
+                <input id="remove-{{ location.id }}" name="amount" type="number" min="0" step="any" required>
+                <button type="submit">Remove stock</button>
+              </form>
+            </article>
+          {% endfor %}
+        {% else %}
+          <p>No storage locations yet.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

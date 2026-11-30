@@ -4,6 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Warehouse</title>
+    <style>
+      article {
+        border: 1px solid #999;
+        margin: 1rem 0;
+        padding: 1rem;
+      }
+
+      form button {
+        display: block;
+        margin-top: 0.5rem;
+      }
+    </style>
   </head>
   <body>
     <main>
@@ -40,6 +52,9 @@
                 <label for="remove-{{ location.id }}">Amount to remove</label>
                 <input id="remove-{{ location.id }}" name="amount" type="number" min="0" step="any" required>
                 <button type="submit">Remove stock</button>
+              </form>
+              <form action="{{ url_for('delete_location', location_id=location.id) }}" method="post">
+                <button type="submit">Delete location</button>
               </form>
             </article>
           {% endfor %}

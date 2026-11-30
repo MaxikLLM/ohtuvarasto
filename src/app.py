@@ -40,8 +40,11 @@ def _register_index_route(application, locations):
 
 
 def _register_create_route(application, locations):
+    next_location_id = 1
+
     @application.post("/locations")
     def create_location():
+        nonlocal next_location_id
         name = request.form.get("name", "").strip()
         capacity = _parse_amount("capacity")
         if not name or capacity is None:
@@ -53,11 +56,12 @@ def _register_create_route(application, locations):
 
         locations.append(
             {
-                "id": len(locations) + 1,
+                "id": next_location_id,
                 "name": name,
                 "storage": Varasto(capacity),
             }
         )
+        next_location_id += 1
         return _render_locations(
             locations, message=f"Location “{name}” created."
         )
@@ -105,6 +109,21 @@ def _register_remove_route(application, locations):
         )
 
 
+def _register_delete_route(application, locations):
+    @application.post("/locations/<int:location_id>/delete")
+    def delete_location(location_id):
+        location = _find_location(locations, location_id)
+        if location is None:
+            return _render_locations(
+                locations, error="Location not found.", status=404
+            )
+
+        locations.remove(location)
+        return _render_locations(
+            locations, message=f"Location “{location['name']}” deleted."
+        )
+
+
 def create_app():
     application = Flask(__name__)
     locations = []
@@ -112,6 +131,7 @@ def create_app():
     _register_create_route(application, locations)
     _register_add_route(application, locations)
     _register_remove_route(application, locations)
+    _register_delete_route(application, locations)
     return application
 
 

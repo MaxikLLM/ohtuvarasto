@@ -55,6 +55,21 @@ class TestWarehouseApp(unittest.TestCase):
         self.assertEqual(invalid_amount.status_code, 400)
         self.assertEqual(missing_location.status_code, 404)
 
+    def test_delete_location_and_keep_ids_unique(self):
+        self.client.post("/locations", data={"name": "Keep", "capacity": "5"})
+        self.client.post("/locations", data={"name": "Remove", "capacity": "5"})
+
+        deleted = self.client.post("/locations/2/delete")
+        self.client.post("/locations", data={"name": "New", "capacity": "5"})
+        updated = self.client.post("/locations/3/add", data={"amount": "2"})
+
+        self.assertIn(b"Location \xe2\x80\x9cRemove\xe2\x80\x9d deleted.", deleted.data)
+        self.assertNotIn(b"<h3>Remove</h3>", updated.data)
+        self.assertIn(b"<h3>Keep</h3>", updated.data)
+        self.assertIn(b"<h3>New</h3>", updated.data)
+        self.assertIn(b"Stock: 2.0 / 5.0", updated.data)
+        self.assertEqual(self.client.post("/locations/2/delete").status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()
